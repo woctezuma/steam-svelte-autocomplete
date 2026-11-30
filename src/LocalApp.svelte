@@ -1,46 +1,50 @@
 <script>
+	import { onMount } from "svelte";
 	import AutoComplete from "./SimpleAutocomplete.svelte";
-	import { gameList } from "./game-list.js";
+	import { apiUrl } from "./config.js";
 
-	let proxy_url = ""
-    let api_url = "https://damp-brushlands-51855.herokuapp.com"
-    let gameID = "";
+	let gameList = [];
+	let gameID = "";
 	let num_neighbors = "12";
 
-	  async function searchSimilarAppsByID() {
-		const url = `${proxy_url}${api_url}/similar_apps_from_id?id=${gameID}&n=${num_neighbors}`;
-		const response = await fetch(url,
-		{
-			method: 'get',
-			headers: { 'Origin': 'null' },
-		});
+	onMount(async () => {
+		const response = await fetch("game-list.json");
+		gameList = await response.json();
+	});
+
+	async function searchSimilarAppsByID() {
+		const url = `${apiUrl}/similar_apps_from_id?id=${gameID}&n=${num_neighbors}`;
+		const response = await fetch(url);
 		return await response.json();
 	}
 
 	let result;
 
-    function submitHandler(e) {
-	 if(gameID)
-		{ result = searchSimilarAppsByID(); }
-	 else
-		{ result = undefined; }
-    }
+	function submitHandler(e) {
+		if (!gameID) {
+			result = undefined;
+		} else if (!apiUrl) {
+			result = Promise.reject(new Error("The similar-games API is not configured. Set apiUrl in src/config.js."));
+		} else {
+			result = searchSimilarAppsByID();
+		}
+	}
 
-    function lookForAnotherAppID(e) {
-		gameID = e;
-        submitHandler();
-    }
+	function lookForAnotherAppID(id) {
+		gameID = id;
+		submitHandler();
+	}
 
 	let n_search = 10;
 
-    let gameName;
+	let gameName;
 
 	let disabled = false;
-	let showPlacehoder = true
+	let showPlaceholder = true;
 
-	let image_ratio = 1.5
+	let image_ratio = 1.5;
 	let width = 292;
-	let height = width*image_ratio;
+	let height = width * image_ratio;
 </script>
 
 <style>
@@ -57,11 +61,11 @@
           labelFieldName="name"
 		  valueFieldName="id"
 		  maxItemsToShowInList="{n_search}"
-		  onSelectedItemChanged={lookForAnotherAppID(gameID)}
+		  onChange={(item) => lookForAnotherAppID(item ? item.id : "")}
           {disabled}
           showClear={true}
           hideArrow={true}
-		  placeholder={showPlacehoder ? 'Please select a game' : ''}
+		  placeholder={showPlaceholder ? 'Please select a game' : ''}
 		/>
 
         <button on:click|preventDefault={submitHandler}>Submit</button>
@@ -76,9 +80,9 @@
 	<p>Loading...</p>
 	{:then value}
 	{#each value as game, i}
-		<img class="illustration" title="Match n°{i+1}: { game.name }"
+		<img class="illustration" title="Match n\u00b0{i+1}: { game.name }"
 			 alt = "{ game.name }" width="{width}" height="{height}"
-			 on:click={lookForAnotherAppID(game.id)}
+			 on:click={() => lookForAnotherAppID(game.id)}
 			 src="{ game.steam_illustration_url }">
 	{/each}
     {:catch error}
