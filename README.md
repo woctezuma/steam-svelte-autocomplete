@@ -26,6 +26,8 @@ export const apiUrl = "https://your-backend.example.com";
 
 Leave it empty to disable the feature: a message is displayed instead of results.
 
+The game list (~5k apps) is loaded at runtime from [`public/game-list.json`](public/game-list.json).
+
 ## Deployment
 
 The app is built with Vite into `dist/`, with relative asset URLs (`base: "./"` in [`vite.config.js`](vite.config.js)), so it works under a GitHub Pages project URL.

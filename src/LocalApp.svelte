@@ -1,10 +1,16 @@
 <script>
+	import { onMount } from "svelte";
 	import AutoComplete from "./SimpleAutocomplete.svelte";
-	import { gameList } from "./game-list.js";
 	import { apiUrl } from "./config.js";
 
+	let gameList = [];
 	let gameID = "";
 	let num_neighbors = "12";
+
+	onMount(async () => {
+		const response = await fetch("game-list.json");
+		gameList = await response.json();
+	});
 
 	async function searchSimilarAppsByID() {
 		const url = `${apiUrl}/similar_apps_from_id?id=${gameID}&n=${num_neighbors}`;
