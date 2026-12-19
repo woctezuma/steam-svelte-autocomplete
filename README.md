@@ -16,6 +16,13 @@ npm run build
 npm run preview
 ```
 
+To run the same checks as CI (linting and Svelte type/template checks):
+
+```bash
+npm run lint
+npm run check
+```
+
 ## Configuration
 
 The similar-games results are fetched from a backend API. Set its base URL in [`src/config.js`](src/config.js):
@@ -32,14 +39,12 @@ The game list (~5k apps) is loaded at runtime from [`public/game-list.json`](pub
 
 The app is built with Vite into `dist/`, with relative asset URLs (`base: "./"` in [`vite.config.js`](vite.config.js)), so it works under a GitHub Pages project URL.
 
-Read the short documentation about [Github Pages][gh-pages]. Namely, you will have to:
--   create a branch `gh-pages`,
--   set it for deployment in the *settings* of your repository via Github's website.
+Deployment is automated by [`deploy.yml`](.github/workflows/deploy.yml): every push to `main` builds the app and deploys it with the official GitHub Pages actions.
 
-Then:
-```bash
-npm run deploy
-```
+One-time setup, as described in the [GitHub Pages documentation][gh-pages]:
+-   in the repository *settings*, go to *Pages* and set *Build and deployment* > *Source* to **GitHub Actions**.
+
+No `gh-pages` branch or local deploy command is needed anymore.
 
 ## References
 

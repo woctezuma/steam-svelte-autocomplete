@@ -4,23 +4,39 @@
 	import { apiUrl } from "./config.js";
 
 	let gameList = [];
+	let gameListError = "";
 	let gameID = "";
 	let num_neighbors = "12";
 
 	onMount(async () => {
-		const response = await fetch("game-list.json");
-		gameList = await response.json();
+		try {
+			const response = await fetch("game-list.json");
+			if (!response.ok) {
+				throw new Error(`HTTP ${response.status}`);
+			}
+			gameList = await response.json();
+		} catch (error) {
+			gameListError = `Failed to load the game list: ${error.message}`;
+		}
 	});
 
 	async function searchSimilarAppsByID() {
 		const url = `${apiUrl}/similar_apps_from_id?id=${gameID}&n=${num_neighbors}`;
-		const response = await fetch(url);
+		let response;
+		try {
+			response = await fetch(url);
+		} catch (error) {
+			throw new Error(`The similar-games request failed: ${error.message}`, { cause: error });
+		}
+		if (!response.ok) {
+			throw new Error(`The similar-games request failed (HTTP ${response.status}).`);
+		}
 		return await response.json();
 	}
 
 	let result;
 
-	function submitHandler(e) {
+	function submitHandler() {
 		if (!gameID) {
 			result = undefined;
 		} else if (!apiUrl) {
@@ -70,6 +86,10 @@
 
         <button on:click|preventDefault={submitHandler}>Submit</button>
 
+	{#if gameListError}
+	<p>{gameListError}</p>
+	{/if}
+
     </div>
     <div class="container content">
 
@@ -79,7 +99,7 @@
 	{#await result}
 	<p>Loading...</p>
 	{:then value}
-	{#each value as game, i}
+	{#each value as game, i (game.id)}
 		<img class="illustration" title="Match n\u00b0{i+1}: { game.name }"
 			 alt = "{ game.name }" width="{width}" height="{height}"
 			 on:click={() => lookForAnotherAppID(game.id)}
