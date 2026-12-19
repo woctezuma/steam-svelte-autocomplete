@@ -1,7 +1,8 @@
-import LocalApp from './LocalApp.svelte';
-import RemoteApp from './RemoteApp.svelte';
+import { mount } from "svelte";
+import LocalApp from "./LocalApp.svelte";
+import "./global.css";
 
-const app = new LocalApp({
+const app = mount(LocalApp, {
 	target: document.body,
 });
 
